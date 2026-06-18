@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melike'ye Özel 🤍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #ffb3c6;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            color: #4a4a4a;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Sayaç Kutusu Tasarımı */
+        .counter-box {
+            background-color: #fff0f3;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+            border: 1px dashed #ff758f;
+        }
+
+        .counter-box h3 {
+            color: #ff758f;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #countdown {
+            color: #c9184a;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Buton Alanı Tasarımı */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            min-height: 60px;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #yesBtn:hover {
+            background-color: #ff758f;
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #noBtn {
+            background-color: #8d99ae;
+            color: white;
+            position: absolute; /* Kaçma mekanizması için zorunlu */
+            z-index: 10;
+        }
+
+        /* Konfeti için ekranı kaplayan katman */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Lütfen Beni Affet Melike... 🥺</h1>
+        
+        <p class="message">
+            Seni kırdığım için gerçekten çok üzgünüm. Aramızdaki bu küslük beni çok yoruyor. 
+            Her şeyi düzeltebilmem ve kendimi affettirebilmem için bana bir şans verir misin?
+        </p>
+
+        <div class="counter-box">
+            <h3>Sensiz Geçen Süre</h3>
+            <p id="countdown">Zaman hesaplanıyor...</p>
+        </div>
+
+        <div class="button-container">
+            <button id="yesBtn">Evet, Affettim! ❤️</button>
+            <button id="noBtn">Hayır 💔</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+
+        // --- 1. KÜS KALINAN SÜRE SAYACI ---
+        // Küstüğünüz tarihi buraya gir (Yıl, Ay[0-11], Gün, Saat, Dakika)
+        // Not: JavaScript'te aylar 0'dan başlar (Ocak=0, Haziran=5, Temmuz=6 vb.)
+        const separationDate = new Date(2026, 5, 15, 14, 0, 0); 
+
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - separationDate;
+
+            // Eğer girilen tarih henüz gelmediyse veya hatalıysa koruma
+            if (diff < 0) {
+                document.getElementById('countdown').innerHTML = "Zamanın gelmesi bekleniyor...";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown').innerHTML = 
+                `${days} gün, ${hours} saat, ${minutes} dakika, ${seconds} saniyedir kalbim bomboş...`;
+        }
+        // Sayacı her saniye güncelle
+        setInterval(updateCounter, 1000);
+
+
+        // --- 2. HAYIR BUTONUNU KAÇIRMA MEKANİZMASI ---
+        function moveButton() {
+            // Butonun container dışına çok fazla taşmaması için ekran sınırlarını hesapla
+            const padding = 30;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            // Rastgele yeni X ve Y koordinatları üret
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            // Butonu yeni konumuna taşı
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Hem bilgisayarda mouse ile hem de mobilde dokunulduğunda kaçsın
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Mobil tarayıcılarda tıklama çift algılanmasın diye
+            moveButton();
+        });
+
+
+        // --- 3. EVET BUTONU VE KONFETİ PATLATMA ---
+        yesBtn.addEventListener('click', () => {
+            // Konfeti patlatma ayarları
+            confetti({
+                particleCount: 180,
+                spread: 100,
+                origin: { y: 0.6 }
+            });
+
+            // "Hayır" butonunu tamamen gizle (Artık gerek kalmadı)
+            noBtn.style.display = 'none';
+
+            // Tatlı bir tebrik mesajı penceresi aç
+            setTimeout(() => {
+                alert("Dünyanın en mutlu insanı oldum! Seni çok seviyorum, iyi ki varsın! ❤️");
+            }, 600);
+        });
+    </script>
+</body>
+</html>
